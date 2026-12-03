@@ -90,7 +90,7 @@ def main():
         env = {**os.environ, 'NO_PROXY': '127.0.0.1', 'no_proxy': '127.0.0.1'}
         with open(Path(directory) / 'server.log', 'w+') as log:
             server = subprocess.Popen([
-                'php', '-d', f'session.save_path={directory}', '-d', 'display_errors=1',
+                'php', '-d', f'session.save_path={directory}', '-d', 'display_errors=1', '-d', 'html_errors=0', '-d', 'error_reporting=-1',
                 '-d', f'auto_prepend_file={root / "tests/fixtures/http_sqlsrv.php"}',
                 '-S', f'127.0.0.1:{port}', '-t', str(root),
             ], stdout=log, stderr=log, env=env)

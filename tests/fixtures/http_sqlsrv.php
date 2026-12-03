@@ -48,7 +48,7 @@ function sqlsrv_query($conn,$sql,$p=[]) {
   } elseif (str_contains($sql,'FROM academico.Alumno a') || str_contains($sql,'TOP (1) AlumnoId FROM academico.Alumno')) {
     if($id===8) $rows=[['AlumnoId'=>3,'UsuarioId'=>8,'Nombre'=>'Estudiante','Correo'=>'alumno@example.test','Matricula'=>'001','Carrera'=>'ISC','Semestre'=>5]];
   } elseif (str_contains($sql,'FROM plataforma.Administrativo') && $id===9) {
-    $rows=[['AdministrativoId'=>4,'UsuarioId'=>9,'Nombre'=>'Admin','Correo'=>'admin@example.test','Cargo'=>'Admin','Area'=>'ISC']];
+    $rows=[['AdministrativoId'=>4,'NumeroEmpleado'=>'TEST-004','UsuarioId'=>9,'Nombre'=>'Admin','Correo'=>'admin@example.test','Cargo'=>'Admin','Area'=>'ISC']];
   }
   return (object)['rows'=>$rows,'at'=>0,'affected'=>$affected];
 }
