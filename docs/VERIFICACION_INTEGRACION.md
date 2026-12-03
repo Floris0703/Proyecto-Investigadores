@@ -12,3 +12,5 @@ El flujo de GitHub Actions valida sintaxis de PHP y del treemap, renderiza pági
 5. Con Admin, confirmar que puede consultar la convocatoria y la postulación. Comprobar los conteos, las categorías y el aspecto del treemap en desktop y móvil.
 
 Las pruebas con simulación no validan el controlador, los datos ni la instancia real de LocalDB.
+
+Se verificó también en Chromium con datos sintéticos a 390 y 1280 px: inicio de sesión, teselas del treemap, navegación por rol y postulación desde el detalle. La prueba HTTP comprueba que los estilos y scripts locales de la portada y Landing no devuelvan errores.

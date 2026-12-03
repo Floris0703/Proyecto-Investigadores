@@ -253,7 +253,6 @@ catch (Throwable $e) { error_log('TESCo: convocatorias públicas no disponibles'
   <script src="../js/jquery.min.js"></script>
   <script src="../js/popper.min.js"></script>
   <script src="../js/bootstrap.min.js"></script>
-  <script src="../js/main.js"></script>
   <script src="../js/landing-menu.js?v=4"></script>
   <script src="../js/landing-treemap.js?v=3" defer></script>
 </body>

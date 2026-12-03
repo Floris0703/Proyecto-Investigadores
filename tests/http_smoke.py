@@ -8,14 +8,14 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import sleep
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import HTTPCookieProcessor, build_opener
 
 
 class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
-        self.inputs, self.links = {}, []
+        self.inputs, self.links, self.assets = {}, [], []
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
@@ -24,6 +24,10 @@ class Page(HTMLParser):
             self.inputs[attrs['name']] = attrs.get('value', '')
         if tag == 'a' and 'href' in attrs:
             self.links.append(attrs['href'])
+        if tag == 'script' and 'src' in attrs:
+            self.assets.append(attrs['src'])
+        if tag == 'link' and 'href' in attrs and attrs.get('rel') == 'stylesheet':
+            self.assets.append(attrs['href'])
 
 
 def request(client, base, path, data=None, status=200):
@@ -39,13 +43,23 @@ def request(client, base, path, data=None, status=200):
         return urlsplit(response.url).path, html
 
 
+def validate_assets(client, base, path, html):
+    for src in Page(html).assets:
+        url = urljoin(base + path, src)
+        if url.startswith(base + '/'):
+            with client.open(url, timeout=5) as response:
+                assert response.status == 200, (path, src)
+                assert 'text/html' not in response.headers.get('Content-Type', ''), (path, src)
+
+
 def exercise(base):
     for role, panel in [('profesor', 'profesores'), ('alumno', 'Alumnos'), ('admin', 'Admin')]:
         client = build_opener(HTTPCookieProcessor(CookieJar()))
         _, home = request(client, base, '/')
         assert 'Landing/index%20-%20copia.html' in home
-        _, cover = request(client, base, '/Landing/index%20-%20copia.html')
+        path, cover = request(client, base, '/Landing/index%20-%20copia.html')
         assert 'login.php' in Page(cover).links
+        validate_assets(client, base, path, cover)
         _, login = request(client, base, '/Landing/login.php')
         path, landing = request(client, base, '/Landing/autenticar.php', {
             'csrf': Page(login).inputs['csrf'], 'correo': role + '@example.test',
@@ -54,6 +68,7 @@ def exercise(base):
         assert path == '/Landing/Inicio.php', path
         assert 'tescoTreemapData' in landing and '"cantidad":6' in landing
         assert 'convocatoria.php?id=4' in Page(landing).links
+        validate_assets(client, base, path, landing)
         path, _ = request(client, base, '/Landing/panel.php')
         assert path == f'/{panel}/index.php', (role, path)
         if role == 'profesor':
