@@ -46,5 +46,5 @@ tesco_encabezado('Convocatorias','Difusión de oportunidades académicas y de in
 <?php tesco_textarea('Descripción','descripcion'); ?>
 <?php tesco_input('Fecha de cierre','fecha_cierre','date'); ?>
 <div class="form-group"><label for="publicada"><input id="publicada" type="checkbox" name="publicada" value="1"> Publicar inmediatamente (desmarcar para borrador)</label></div>
-<p class="small text-muted">Las convocatorias publicadas podrán ser consultadas en el módulo compartido cuando ese módulo use SQL Server.</p>
+<p class="small text-muted">Las convocatorias publicadas aparecen en el tablón. La fecha de cierre incluye todo el día.</p>
 <?php tesco_formulario_fin(); tesco_modal_fin(); tesco_pagina_fin(); ?>

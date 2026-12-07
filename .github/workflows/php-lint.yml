@@ -2,21 +2,27 @@ name: PHP syntax validation
 on:
   push:
     paths:
+      - 'conexion.php'
+      - 'js/landing-treemap.js'
       - 'includes/**/*.php'
       - 'profesores/**/*.php'
       - 'Landing/**/*.php'
       - 'Alumnos/**/*.php'
       - 'Admin/**/*.php'
       - 'tests/**/*.php'
+      - 'tests/http_smoke.py'
       - '.github/workflows/php-lint.yml'
   pull_request:
     paths:
+      - 'conexion.php'
+      - 'js/landing-treemap.js'
       - 'includes/**/*.php'
       - 'profesores/**/*.php'
       - 'Landing/**/*.php'
       - 'Alumnos/**/*.php'
       - 'Admin/**/*.php'
       - 'tests/**/*.php'
+      - 'tests/http_smoke.py'
       - '.github/workflows/php-lint.yml'
 jobs:
   php-lint:
@@ -25,7 +31,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check PHP syntax
         run: |
+          php -l conexion.php
           find includes profesores Landing Alumnos Admin tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Check treemap JavaScript syntax
+        run: node --check js/landing-treemap.js
       - name: Render nine teacher views with a mocked SQLSRV connection
         run: |
           for page in index.php perfil.php productividad.php proyectos.php publicaciones.php congresos.php titulacion.php convocatorias.php postulaciones.php; do
@@ -43,6 +52,16 @@ jobs:
           done
       - name: Landing smoke test con SQLSRV simulado
         run: php tests/landing_smoke.php
+      - name: Render convocatoria detail for every role (mock SQLSRV)
+        run: |
+          for role in ALUMNO PROFESOR ADMIN ANONIMO POSTULADO MULTIRROL; do
+            php tests/convocatoria_detalle_smoke.php "$role"
+          done
+      - name: Validate convocatoria detail, student apply and role protection
+        run: |
+          for mode in alumno postulado profesor anonimo multirrol post_profe post_csrf post_alumno; do
+            php tests/convocatoria_smoke.php "$mode"
+          done
       - name: Render student pages and authorized teacher CV (mock SQLSRV)
         run: |
           for page in index.php perfil.php postulaciones.php cv.php cv-postulante.php; do
@@ -55,3 +74,5 @@ jobs:
           done
       - name: Validate critical ADMIN authorization invariants
         run: php tests/admin_logic.php
+      - name: Exercise portal entry and role flows over HTTP (mock SQLSRV)
+        run: python3 tests/http_smoke.py
